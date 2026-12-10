@@ -172,7 +172,7 @@ end
 
 **Ratings by Directory:**
 
-| Directory | Avg Score | A | B | C | D | F |
+| Directory | Avg Cost | A | B | C | D | F |
 |-----------|-----------|---|---|---|---|---|
 | app/models/ | XX.X | N | N | N | N | N |
 | app/controllers/ | XX.X | N | N | N | N | N |

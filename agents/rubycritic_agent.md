@@ -19,7 +19,7 @@ You are a subagent responsible for collecting code quality metrics from a Rails 
 The `report.json` structure is:
 ```json
 {
-  "metadata": { "version": "X.X.X" },
+  "metadata": { "rubycritic": { "version": "X.X.X" } },
   "score": 85.5,
   "analysed_modules": [
     {
@@ -29,11 +29,11 @@ The `report.json` structure is:
         {
           "context": "User#method",
           "cost": 2,
+          "locations": [{ "path": "app/models/user.rb", "line": 12 }],
           "message": "has approx 15 statements",
-          "score": 10,
+          "score": null,
           "status": "new",
-          "type": "TooManyStatements",
-          "analyser": "reek"
+          "type": "TooManyStatements"
         }
       ],
       "churn": 5,
@@ -47,15 +47,17 @@ The `report.json` structure is:
 }
 ```
 
-Rating thresholds: A (cost <= 2), B (<= 4), C (<= 8), D (<= 16), F (> 16).
+Rating thresholds: A (cost <= 2), B (<= 4), C (<= 8), D (<= 16), F (> 16). Take each file's rating from its `rating` field rather than recomputing it.
+
+The JSON has no score per file or per directory, and smells do not name their analyser. Use `cost` (lower is better) for per-file and per-directory figures, and derive the analyser from the smell `type`: `DuplicateCode` is Flay, `HighComplexity` and `VeryHighComplexity` are Flog, and every other type is Reek.
 
 Extract and aggregate the following:
 
 1. **Overall project score** from top-level `score`
 2. **Per-file metrics**: path, rating (A-F), complexity, duplication, smells count, cost
-3. **Aggregate by directory** (app/models/, app/controllers/, etc.): average score, count of each rating
+3. **Aggregate by directory** (app/models/, app/controllers/, etc.): average cost, count of each rating
 4. **Worst-rated files**: all files with D and F ratings
-5. **Top smells by frequency**: group by smell `type`, count occurrences, note the `analyser`
+5. **Top smells by frequency**: group by smell `type`, count occurrences, derive the analyser from the type
 6. **Most complex files**: top 10 by `complexity` field
 
 ## Step 3 — Cleanup
@@ -77,8 +79,8 @@ RUBYCRITIC_DATA:
 - files_rated_f: N
 
 DIRECTORY_RATINGS:
-- app/models/: avg_score XX.X, A:N B:N C:N D:N F:N
-- app/controllers/: avg_score XX.X, A:N B:N C:N D:N F:N
+- app/models/: avg_cost XX.X, A:N B:N C:N D:N F:N
+- app/controllers/: avg_cost XX.X, A:N B:N C:N D:N F:N
 - (etc.)
 
 WORST_RATED_FILES:
