@@ -52,7 +52,7 @@ Then spawn the accepted subagents **in parallel** using the Task tool. They don'
 - If RubyCritic ran: `rm -rf tmp/rubycritic/`
 
 **Interpreting responses:**
-- `COVERAGE_FAILED` / `RUBYCRITIC_FAILED`: no data for that tool — use estimation mode (SimpleCov) or omit the section (RubyCritic). Note the failure reason in the report.
+- `COVERAGE_FAILED` / `RUBYCRITIC_FAILED`: no data for that tool — use the estimation variant (SimpleCov) or the not available variant (RubyCritic) of the report template. Note the failure reason in the report.
 - `COVERAGE_DATA`: parse and keep in context for Steps 4 and 5 (overall coverage, per-directory breakdowns, lowest-coverage files, zero-coverage files).
 - `RUBYCRITIC_DATA`: parse and keep in context for Steps 4 and 5 (overall score, per-directory ratings, worst-rated files, top smells, most complex files).
 
