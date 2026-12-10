@@ -87,6 +87,7 @@ Analyze in this order:
    - SQL injection risks
    - Mass assignment vulnerabilities
    - XSS vulnerabilities
+   - Unanchored format validations (for example URL fields later rendered as links)
    - Authentication/authorization issues
    - Sensitive data exposure
 
