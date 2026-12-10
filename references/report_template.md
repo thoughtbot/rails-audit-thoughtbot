@@ -1,6 +1,6 @@
 # Audit Report Template
 
-Use this template when generating the final audit report.
+Use this template when generating the final audit report. The directory rows in its tables are examples: list the directories this app has under `app/` and `lib/` (such as `app/presenters/` or `app/jobs/`) and leave out the ones it lacks.
 
 ---
 
@@ -69,9 +69,10 @@ Use this template when generating the final audit report.
 |-----------|--------|--------|-------|
 | Model | 90% | XX.X% | +/-X% |
 | Controller | 80% | XX.X% | +/-X% |
-| Service/PORO | 90% | XX.X% | +/-X% |
-| Helper | 70% | XX.X% | +/-X% |
-| Mailer | 70% | XX.X% | +/-X% |
+| Service/PORO | 95% | XX.X% | +/-X% |
+| Helper | 100% | XX.X% | +/-X% |
+| Mailer | 100% | XX.X% | +/-X% |
+| Job | 90% | XX.X% | +/-X% |
 
 **Lowest Coverage Files** (bottom 10):
 
@@ -172,7 +173,7 @@ end
 
 **Ratings by Directory:**
 
-| Directory | Avg Score | A | B | C | D | F |
+| Directory | Avg Cost | A | B | C | D | F |
 |-----------|-----------|---|---|---|---|---|
 | app/models/ | XX.X | N | N | N | N | N |
 | app/controllers/ | XX.X | N | N | N | N | N |

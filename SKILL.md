@@ -1,6 +1,6 @@
 ---
 name: rails-audit-thoughtbot
-description: Perform comprehensive code audits of Ruby on Rails applications based on thoughtbot best practices. Use this skill when the user requests a code audit, code review, quality assessment, or analysis of a Rails application. The skill analyzes the entire codebase focusing on testing practices (RSpec), security vulnerabilities, code design (skinny controllers, domain models, PORO with ActiveModel), Rails conventions, database optimization, and Ruby best practices. Outputs a detailed markdown audit report grouped by category (Testing, Security, Models, Controllers, Code Design, Views) with severity levels (Critical, High, Medium, Low) within each category.
+description: Perform comprehensive code audits of Ruby on Rails applications based on thoughtbot best practices. Use this skill when the user requests a code audit, code review, quality assessment, or analysis of a Rails application. The skill analyzes the entire codebase focusing on testing practices (RSpec), security vulnerabilities, code design (skinny controllers, domain models, PORO with ActiveModel), Rails conventions, database optimization, and Ruby best practices. Outputs a detailed markdown audit report grouped by category (Testing, Code Quality, Security, Models, Controllers, Code Design, Views, External Services, Database & Performance) with severity levels (Critical, High, Medium, Low) within each category.
 ---
 
 # Rails Audit Skill (thoughtbot Best Practices)
@@ -27,22 +27,36 @@ Ask the user **both questions upfront** in a single `AskUserQuestion` so they ca
 - **Question**: "Before starting the audit, would you like to collect automated metrics?\n\n1. **SimpleCov** — runs your test suite to capture actual code coverage percentages\n2. **RubyCritic** — analyzes code complexity, duplication, and smells (does not run tests)\n\nBoth are recommended for the most thorough audit."
 - **Options**: "Yes to both (Recommended)" / "SimpleCov only" / "RubyCritic only" / "Skip both"
 
-Based on the user's choice, spawn the accepted subagents **in parallel** using the Task tool. Both can run at the same time because SimpleCov modifies the test helper while RubyCritic only reads source files — they don't conflict.
+Install any missing gem here, once, before spawning a subagent. The subagents never touch the `Gemfile`, which is what lets them run together:
+
+1. Search `Gemfile` for `simplecov` and `rubycritic`. If every accepted tool's gem is already there, skip to spawning the subagents.
+2. Back up both files: `cp Gemfile Gemfile.audit_backup && cp Gemfile.lock Gemfile.lock.audit_backup`
+3. Add each missing gem:
+   - `gem "simplecov", require: false` inside `group :test do` (or `group :development, :test do` if there is no test group)
+   - `gem "rubycritic", require: false` inside `group :development do` (or `group :development, :test do` if there is no development group)
+4. Run `bundle install`. If it fails, restore the backups (see the cleanup below), skip the tools whose gem was missing, and note the reason in the report.
+
+Then spawn the accepted subagents **in parallel** using the Task tool. They don't conflict: SimpleCov edits only the test helper and writes `coverage/`, while RubyCritic only reads source files and writes `tmp/rubycritic/`.
+
+Wait for every spawned subagent to return its data before going further. Until then, do not restore the `Gemfile`, run the cleanup below, or write the Testing and Code Quality sections of the report: a draft built on estimates has to be redone when the real numbers arrive. Use the wait for the analysis in Steps 3 and 4.
+
+Subagents start in the Rails project, not in this skill's directory, so replace `{{SKILL_DIR}}` below with this skill's absolute base directory.
 
 **SimpleCov subagent** (if accepted):
 
-> Read the file `agents/simplecov_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the coverage data in the output format specified in that file.
+> Read the file `{{SKILL_DIR}}/agents/simplecov_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the coverage data in the output format specified in that file.
 
 **RubyCritic subagent** (if accepted):
 
-> Read the file `agents/rubycritic_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the code quality data in the output format specified in that file.
+> Read the file `{{SKILL_DIR}}/agents/rubycritic_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the code quality data in the output format specified in that file.
 
-**After both agents finish**, clean up:
+**After both agents finish**, clean up, even when one of them failed:
+- If you backed up the Gemfile: `mv Gemfile.audit_backup Gemfile && mv Gemfile.lock.audit_backup Gemfile.lock`, then run `bundle check` and, if it fails, `bundle install`
 - If SimpleCov ran: `rm -rf coverage/`
 - If RubyCritic ran: `rm -rf tmp/rubycritic/`
 
 **Interpreting responses:**
-- `COVERAGE_FAILED` / `RUBYCRITIC_FAILED`: no data for that tool — use estimation mode (SimpleCov) or omit the section (RubyCritic). Note the failure reason in the report.
+- `COVERAGE_FAILED` / `RUBYCRITIC_FAILED`: no data for that tool — use the estimation variant (SimpleCov) or the not available variant (RubyCritic) of the report template. Note the failure reason in the report.
 - `COVERAGE_DATA`: parse and keep in context for Steps 4 and 5 (overall coverage, per-directory breakdowns, lowest-coverage files, zero-coverage files).
 - `RUBYCRITIC_DATA`: parse and keep in context for Steps 4 and 5 (overall score, per-directory ratings, worst-rated files, top smells, most complex files).
 
@@ -59,6 +73,10 @@ Before analyzing, read the relevant reference files:
 
 All analysis must stay within the project root and the bundle path. To inspect gem source, use `bundle show <gem>` to locate it (see "Locate gem source" under Analysis Commands) — never run filesystem-wide searches like `find /`. If you delegate any category below to subagents, include this constraint in each subagent's prompt.
 
+Confirm each finding against the code before it goes in the report. A search hit is a lead, not a finding: open the file and read the lines you cite. For example, check `db/schema.rb` before reporting a missing index, and note that `@document` inside a Stimulus `data-action` is not an instance variable.
+
+A statement that something is fine is a claim too, and a wrong one hides a real problem. Write "all", "every", "none" or "no issues" only after a search that would have found a counter-example, and name what you searched. For example, before "every action sets one instance variable", list the actions that set more than one; before "migrations are reversible", look for empty `down` methods; before "URLs are validated", read the pattern, not the validation's name or an ignore note that vouches for it. If you did not run that check, leave the statement out or say the area was not checked.
+
 Analyze in this order:
 
 1. **Testing Coverage & Quality**
@@ -73,6 +91,7 @@ Analyze in this order:
    - SQL injection risks
    - Mass assignment vulnerabilities
    - XSS vulnerabilities
+   - Unanchored format validations (for example URL fields later rendered as links)
    - Authentication/authorization issues
    - Sensitive data exposure
 
@@ -126,7 +145,7 @@ Create `RAILS_AUDIT_REPORT.md` in project root with structure defined in `refere
 
 When SimpleCov coverage data was collected in Step 2, use the **SimpleCov variant** of the Testing section in the report template. When coverage data is not available, use the **estimation variant**.
 
-When RubyCritic data was collected in Step 2b, include the **Code Quality Metrics** section in the report using the RubyCritic variant from the report template. When RubyCritic data is not available, use the **not available variant**.
+When RubyCritic data was collected in Step 2, include the **Code Quality Metrics** section in the report using the RubyCritic variant from the report template. When RubyCritic data is not available, use the **not available variant**.
 
 ## Severity Definitions
 

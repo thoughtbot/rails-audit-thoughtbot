@@ -297,6 +297,30 @@ redirect_to params[:return_to] if ALLOWED_REDIRECTS.include?(params[:return_to])
 
 ---
 
+### 13. Unanchored Format Validations
+
+**Detection Patterns**:
+```ruby
+# DANGEROUS - the pattern can match anywhere in the string
+validates :url, format: { with: URI::DEFAULT_PARSER.make_regexp(%w[http https]) }
+validates :slug, format: { with: /[a-z0-9-]+/ }
+```
+
+`javascript:alert(1)//http://example.com` passes the first validation because it contains an http URL. If the value is later rendered with `link_to`, that is stored XSS.
+
+**Safe Alternatives**:
+```ruby
+# Anchor the whole string with \A and \z
+validates :url, format: { with: /\A#{URI::DEFAULT_PARSER.make_regexp(%w[http https])}\z/ }
+validates :slug, format: { with: /\A[a-z0-9-]+\z/ }
+```
+
+**Audit Check**: Search models for `format:` validations, `make_regexp` and `URI.regexp`. Flag any pattern without `\A` and `\z`, then check where the attribute is rendered (`link_to`, `href`, `src`, redirects) to set the severity.
+
+**Severity**: High when the value reaches a link, redirect or `src`; Medium otherwise
+
+---
+
 ## Security Audit Checklist
 
 ### Authentication
@@ -316,6 +340,7 @@ redirect_to params[:return_to] if ALLOWED_REDIRECTS.include?(params[:return_to])
 - [ ] Strong parameters used
 - [ ] File upload restrictions (type, size)
 - [ ] No SQL interpolation
+- [ ] Format validations anchored with `\A` and `\z`
 
 ### Output Encoding
 - [ ] No `raw` or `html_safe` with user input
