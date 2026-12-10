@@ -73,7 +73,9 @@ Before analyzing, read the relevant reference files:
 
 All analysis must stay within the project root and the bundle path. To inspect gem source, use `bundle show <gem>` to locate it (see "Locate gem source" under Analysis Commands) — never run filesystem-wide searches like `find /`. If you delegate any category below to subagents, include this constraint in each subagent's prompt.
 
-Confirm each finding against the code before it goes in the report. A search hit is a lead, not a finding: open the file and read the lines you cite. For example, check `db/schema.rb` before reporting a missing index, and note that `@document` inside a Stimulus `data-action` is not an instance variable. Hold "checked, no issues" statements to the same standard, since a wrong all-clear hides a real problem.
+Confirm each finding against the code before it goes in the report. A search hit is a lead, not a finding: open the file and read the lines you cite. For example, check `db/schema.rb` before reporting a missing index, and note that `@document` inside a Stimulus `data-action` is not an instance variable.
+
+A statement that something is fine is a claim too, and a wrong one hides a real problem. Write "all", "every", "none" or "no issues" only after a search that would have found a counter-example, and name what you searched. For example, before "every action sets one instance variable", list the actions that set more than one; before "migrations are reversible", look for empty `down` methods; before "URLs are validated", read the pattern, not the validation's name or an ignore note that vouches for it. If you did not run that check, leave the statement out or say the area was not checked.
 
 Analyze in this order:
 
