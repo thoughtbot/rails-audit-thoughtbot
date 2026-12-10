@@ -81,7 +81,7 @@ RUBYCRITIC_DATA:
 DIRECTORY_RATINGS:
 - app/models/: avg_cost XX.X, A:N B:N C:N D:N F:N
 - app/controllers/: avg_cost XX.X, A:N B:N C:N D:N F:N
-- (etc.)
+- (one line for each directory under app/ and lib/ that has Ruby files; leave out directories the app lacks)
 
 WORST_RATED_FILES:
 - path/to/file.rb: F (cost: XX.X, complexity: XX.X, smells: N)

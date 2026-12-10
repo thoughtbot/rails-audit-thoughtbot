@@ -1,6 +1,6 @@
 # Audit Report Template
 
-Use this template when generating the final audit report.
+Use this template when generating the final audit report. The directory rows in its tables are examples: list the directories this app has under `app/` and `lib/` (such as `app/presenters/` or `app/jobs/`) and leave out the ones it lacks.
 
 ---
 

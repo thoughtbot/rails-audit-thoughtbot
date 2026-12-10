@@ -90,6 +90,7 @@ DIRECTORY_COVERAGE:
 - app/services/: XX.X% (X/Y files)
 - app/helpers/: XX.X% (X/Y files)
 - app/mailers/: XX.X% (X/Y files)
+- (one line for each directory under app/ and lib/ that has Ruby files; leave out directories the app lacks)
 
 LOWEST_COVERAGE_FILES:
 - path/to/file.rb: XX.X%
