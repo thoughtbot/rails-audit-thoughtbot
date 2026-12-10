@@ -38,13 +38,15 @@ Install any missing gem here, once, before spawning a subagent. The subagents ne
 
 Then spawn the accepted subagents **in parallel** using the Task tool. They don't conflict: SimpleCov edits only the test helper and writes `coverage/`, while RubyCritic only reads source files and writes `tmp/rubycritic/`.
 
+Subagents start in the Rails project, not in this skill's directory, so replace `{{SKILL_DIR}}` below with this skill's absolute base directory.
+
 **SimpleCov subagent** (if accepted):
 
-> Read the file `agents/simplecov_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the coverage data in the output format specified in that file.
+> Read the file `{{SKILL_DIR}}/agents/simplecov_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the coverage data in the output format specified in that file.
 
 **RubyCritic subagent** (if accepted):
 
-> Read the file `agents/rubycritic_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the code quality data in the output format specified in that file.
+> Read the file `{{SKILL_DIR}}/agents/rubycritic_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the code quality data in the output format specified in that file.
 
 **After both agents finish**, clean up, even when one of them failed:
 - If you backed up the Gemfile: `mv Gemfile.audit_backup Gemfile && mv Gemfile.lock.audit_backup Gemfile.lock`, then run `bundle check` and, if it fails, `bundle install`
