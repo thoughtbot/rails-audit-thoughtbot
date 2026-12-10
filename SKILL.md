@@ -38,6 +38,8 @@ Install any missing gem here, once, before spawning a subagent. The subagents ne
 
 Then spawn the accepted subagents **in parallel** using the Task tool. They don't conflict: SimpleCov edits only the test helper and writes `coverage/`, while RubyCritic only reads source files and writes `tmp/rubycritic/`.
 
+Wait for every spawned subagent to return its data before going further. Until then, do not restore the `Gemfile`, run the cleanup below, or write the Testing and Code Quality sections of the report: a draft built on estimates has to be redone when the real numbers arrive. Use the wait for the analysis in Steps 3 and 4.
+
 Subagents start in the Rails project, not in this skill's directory, so replace `{{SKILL_DIR}}` below with this skill's absolute base directory.
 
 **SimpleCov subagent** (if accepted):
