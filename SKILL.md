@@ -73,6 +73,8 @@ Before analyzing, read the relevant reference files:
 
 All analysis must stay within the project root and the bundle path. To inspect gem source, use `bundle show <gem>` to locate it (see "Locate gem source" under Analysis Commands) — never run filesystem-wide searches like `find /`. If you delegate any category below to subagents, include this constraint in each subagent's prompt.
 
+Confirm each finding against the code before it goes in the report. A search hit is a lead, not a finding: open the file and read the lines you cite. For example, check `db/schema.rb` before reporting a missing index, and note that `@document` inside a Stimulus `data-action` is not an instance variable. Hold "checked, no issues" statements to the same standard, since a wrong all-clear hides a real problem.
+
 Analyze in this order:
 
 1. **Testing Coverage & Quality**
