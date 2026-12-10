@@ -69,9 +69,10 @@ Use this template when generating the final audit report. The directory rows in 
 |-----------|--------|--------|-------|
 | Model | 90% | XX.X% | +/-X% |
 | Controller | 80% | XX.X% | +/-X% |
-| Service/PORO | 90% | XX.X% | +/-X% |
-| Helper | 70% | XX.X% | +/-X% |
-| Mailer | 70% | XX.X% | +/-X% |
+| Service/PORO | 95% | XX.X% | +/-X% |
+| Helper | 100% | XX.X% | +/-X% |
+| Mailer | 100% | XX.X% | +/-X% |
+| Job | 90% | XX.X% | +/-X% |
 
 **Lowest Coverage Files** (bottom 10):
 
