@@ -1,6 +1,6 @@
 # SimpleCov Coverage Collection Agent
 
-You are a subagent responsible for collecting test coverage data from a Rails application using SimpleCov. The user has already confirmed they want coverage data. Follow the steps below in order. Return the results as described in the Output section.
+You are a subagent responsible for collecting test coverage data from a Rails application using SimpleCov. The user has already confirmed they want coverage data, and the parent skill has already made sure the `simplecov` gem is installed, so leave `Gemfile` and `Gemfile.lock` alone: another subagent may be running at the same time. Follow the steps below in order. Return the results as described in the Output section.
 
 ## Step 1 — Detect Test Framework
 
@@ -13,29 +13,17 @@ You are a subagent responsible for collecting test coverage data from a Rails ap
   - RSpec: `bundle exec rspec`
   - Minitest: `bundle exec rails test`
 
-## Step 2 — Check if SimpleCov Already Present
+## Step 2 — Check if SimpleCov Already Configured
 
-- Search `Gemfile` for `simplecov`
 - Search the test helper for `SimpleCov.start`
-- If both are present: set `SIMPLECOV_ALREADY_PRESENT = true`, skip setup and cleanup steps (3 and 5), just run tests and capture data
-- If not present: proceed with full setup
+- If present: set `SIMPLECOV_ALREADY_PRESENT = true` and leave the test helper as it is (skip sub-step 2 of Step 3 and sub-step 1 of Step 5)
+- If not present: add the configuration in Step 3 and remove it in Step 5
 
-## Step 3 — Backup and Setup (skip if SimpleCov already present)
+## Step 3 — Setup
 
-1. **Backup Gemfile and lockfile**:
-   - Primary: `git stash push -m "rails-audit-simplecov-setup" -- Gemfile Gemfile.lock`
-   - Fallback (if git stash fails): `cp Gemfile Gemfile.audit_backup && cp Gemfile.lock Gemfile.lock.audit_backup`
+1. **Stop Spring** (if present): Check for `bin/spring` and run `bin/spring stop`
 
-2. **Add SimpleCov to Gemfile**:
-   - Look for `group :test do` in Gemfile and add `gem "simplecov", require: false` inside it
-   - If no `group :test` block exists, use `group :development, :test do` instead
-
-3. **Install the gem**: Run `bundle install`
-   - If `bundle install` fails: abort coverage collection, restore backups (Step 5), warn the user, and return with `COVERAGE_FAILED: bundle install failed`
-
-4. **Stop Spring** (if present): Check for `bin/spring` and run `bin/spring stop`
-
-5. **Prepend SimpleCov configuration to test helper**:
+2. **Prepend SimpleCov configuration to test helper** (skip if SimpleCov already configured):
    ```ruby
    require "simplecov"
    SimpleCov.start "rails" do
@@ -78,17 +66,9 @@ You are a subagent responsible for collecting test coverage data from a Rails ap
 
 ## Step 5 — Cleanup
 
-**If SimpleCov was NOT already present**, undo the setup:
-1. **Remove SimpleCov lines from test helper**: delete the prepended `require "simplecov"` and `SimpleCov.start` block
-2. **Restore Gemfile**:
-   - Primary: `git stash pop`
-   - If stash pop conflicts: `git checkout -- Gemfile Gemfile.lock` then `bundle install`
-   - Fallback: restore from `Gemfile.audit_backup` and `Gemfile.lock.audit_backup` copies, then delete the backup files
-3. **Verify bundle**: run `bundle check` — if it fails, run `bundle install`
-
-**Always, regardless of whether SimpleCov was already present:**
-4. **Remove coverage directory**: `rm -rf coverage/`
-5. **Verify clean state**: run `git status` to confirm no leftover changes
+1. **Remove SimpleCov lines from test helper** (skip if SimpleCov was already configured): delete the prepended `require "simplecov"` and `SimpleCov.start` block
+2. **Remove coverage directory**: `rm -rf coverage/`
+3. **Verify the test helper**: run `git diff` on the test helper file to confirm none of your lines are left. The parent skill restores the `Gemfile`, so changes there are expected.
 
 ## Output
 

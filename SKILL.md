@@ -27,7 +27,16 @@ Ask the user **both questions upfront** in a single `AskUserQuestion` so they ca
 - **Question**: "Before starting the audit, would you like to collect automated metrics?\n\n1. **SimpleCov** — runs your test suite to capture actual code coverage percentages\n2. **RubyCritic** — analyzes code complexity, duplication, and smells (does not run tests)\n\nBoth are recommended for the most thorough audit."
 - **Options**: "Yes to both (Recommended)" / "SimpleCov only" / "RubyCritic only" / "Skip both"
 
-Based on the user's choice, spawn the accepted subagents **in parallel** using the Task tool. Both can run at the same time because SimpleCov modifies the test helper while RubyCritic only reads source files — they don't conflict.
+Install any missing gem here, once, before spawning a subagent. The subagents never touch the `Gemfile`, which is what lets them run together:
+
+1. Search `Gemfile` for `simplecov` and `rubycritic`. If every accepted tool's gem is already there, skip to spawning the subagents.
+2. Back up both files: `cp Gemfile Gemfile.audit_backup && cp Gemfile.lock Gemfile.lock.audit_backup`
+3. Add each missing gem:
+   - `gem "simplecov", require: false` inside `group :test do` (or `group :development, :test do` if there is no test group)
+   - `gem "rubycritic", require: false` inside `group :development do` (or `group :development, :test do` if there is no development group)
+4. Run `bundle install`. If it fails, restore the backups (see the cleanup below), skip the tools whose gem was missing, and note the reason in the report.
+
+Then spawn the accepted subagents **in parallel** using the Task tool. They don't conflict: SimpleCov edits only the test helper and writes `coverage/`, while RubyCritic only reads source files and writes `tmp/rubycritic/`.
 
 **SimpleCov subagent** (if accepted):
 
@@ -37,7 +46,8 @@ Based on the user's choice, spawn the accepted subagents **in parallel** using t
 
 > Read the file `agents/rubycritic_agent.md` and follow all steps described in it. The audit scope is: {{SCOPE from Step 1}}. Return the code quality data in the output format specified in that file.
 
-**After both agents finish**, clean up:
+**After both agents finish**, clean up, even when one of them failed:
+- If you backed up the Gemfile: `mv Gemfile.audit_backup Gemfile && mv Gemfile.lock.audit_backup Gemfile.lock`, then run `bundle check` and, if it fails, `bundle install`
 - If SimpleCov ran: `rm -rf coverage/`
 - If RubyCritic ran: `rm -rf tmp/rubycritic/`
 

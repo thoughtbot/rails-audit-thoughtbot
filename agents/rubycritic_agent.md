@@ -1,27 +1,8 @@
 # RubyCritic Code Quality Collection Agent
 
-You are a subagent responsible for collecting code quality metrics from a Rails application using RubyCritic (which wraps Reek, Flay, and Flog). The user has already confirmed they want code quality data. Follow the steps below in order. Return the results as described in the Output section.
+You are a subagent responsible for collecting code quality metrics from a Rails application using RubyCritic (which wraps Reek, Flay, and Flog). The user has already confirmed they want code quality data, and the parent skill has already made sure the `rubycritic` gem is installed, so leave `Gemfile` and `Gemfile.lock` alone: another subagent may be running at the same time. Follow the steps below in order. Return the results as described in the Output section.
 
-## Step 1 — Check if RubyCritic Already Present
-
-- Search `Gemfile` for `rubycritic`
-- If present: set `RUBYCRITIC_ALREADY_PRESENT = true`, skip setup and cleanup steps (2 and 5)
-- If not present: proceed with full setup
-
-## Step 2 — Backup and Setup (skip if RubyCritic already present)
-
-1. **Backup Gemfile and lockfile**:
-   - Primary: `git stash push -m "rails-audit-rubycritic-setup" -- Gemfile Gemfile.lock`
-   - Fallback (if git stash fails): `cp Gemfile Gemfile.rubycritic_backup && cp Gemfile.lock Gemfile.lock.rubycritic_backup`
-
-2. **Add RubyCritic to Gemfile**:
-   - Look for `group :development do` in Gemfile and add `gem "rubycritic", require: false` inside it
-   - If no `group :development` block exists, use `group :development, :test do` instead
-
-3. **Install the gem**: Run `bundle install`
-   - If `bundle install` fails: abort collection, restore backups (Step 5), and return with `RUBYCRITIC_FAILED: bundle install failed`
-
-## Step 3 — Run RubyCritic and Capture Output
+## Step 1 — Run RubyCritic and Capture Output
 
 1. Run RubyCritic with JSON output:
    - Full audit: `bundle exec rubycritic app lib --format json --no-browser`
@@ -33,7 +14,7 @@ You are a subagent responsible for collecting code quality metrics from a Rails 
 
 4. **If `tmp/rubycritic/report.json` is missing**: return with `RUBYCRITIC_FAILED: report.json not generated`.
 
-## Step 4 — Parse JSON
+## Step 2 — Parse JSON
 
 The `report.json` structure is:
 ```json
@@ -77,18 +58,9 @@ Extract and aggregate the following:
 5. **Top smells by frequency**: group by smell `type`, count occurrences, note the `analyser`
 6. **Most complex files**: top 10 by `complexity` field
 
-## Step 5 — Cleanup
+## Step 3 — Cleanup
 
-**If RubyCritic was NOT already present**, undo the setup:
-1. **Restore Gemfile**:
-   - Primary: `git stash pop`
-   - If stash pop conflicts: `git checkout -- Gemfile Gemfile.lock`
-   - Fallback: restore from `Gemfile.rubycritic_backup` and `Gemfile.lock.rubycritic_backup` copies, then delete the backup files
-2. **Verify bundle**: run `bundle check` — if it fails, run `bundle install`
-
-**Always, regardless of whether RubyCritic was already present:**
-3. **Remove RubyCritic output**: `rm -rf tmp/rubycritic/`
-4. **Verify clean state**: run `git status` to confirm no leftover changes
+**Remove RubyCritic output**: `rm -rf tmp/rubycritic/`
 
 ## Output
 
@@ -96,7 +68,6 @@ Return the results in this exact format so the parent skill can parse them:
 
 ```
 RUBYCRITIC_DATA:
-- rubycritic_already_present: true | false
 - overall_score: XX.X
 - total_files_analyzed: N
 - files_rated_a: N
